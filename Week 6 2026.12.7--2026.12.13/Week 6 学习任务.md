@@ -140,6 +140,10 @@ docker exec -it muxi-game /bin/bash
 
 造假数据
 
+## 构建镜像
+1. 编写 Dockerfile ，不能有后缀名
+	
+
 ## 通关结算页面
 
 ![[Pasted image 20261213110708.png]]

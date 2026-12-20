@@ -1,0 +1,53 @@
+package router
+
+import (
+	"library_system/controller"
+	"library_system/middleware"
+
+	"github.com/gin-gonic/gin"
+)
+
+// Deps 组装路由所需的控制器与中间件。
+type Deps struct {
+	AuthCtrl   *controller.AuthController
+	BookCtrl   *controller.BookController
+	BorrowCtrl *controller.BorrowController
+}
+
+// Setup 注册全部路由。
+func Setup(deps Deps) *gin.Engine {
+	r := gin.Default()
+
+	api := r.Group("/api")
+	{
+		auth := api.Group("/auth")
+		{
+			auth.POST("/register", deps.AuthCtrl.Register)
+			auth.POST("/login", deps.AuthCtrl.Login)
+		}
+
+		// 登录后可访问的接口
+		protected := api.Group("/")
+		protected.Use(middleware.AuthMiddleware([]byte("secret")))
+		{
+			books := protected.Group("/books")
+			{
+				books.GET("", deps.BookCtrl.List)
+				books.POST("", middleware.AdminOnly(), deps.BookCtrl.Create)
+				books.PUT("/:id", middleware.AdminOnly(), deps.BookCtrl.Update)
+				books.DELETE("/:id", middleware.AdminOnly(), deps.BookCtrl.Delete)
+			}
+
+			borrow := protected.Group("/borrow")
+			{
+				borrow.POST("", deps.BorrowCtrl.Borrow)
+				borrow.POST("/return", deps.BorrowCtrl.Return)
+				borrow.GET("/records", deps.BorrowCtrl.ListMy)
+			}
+
+			protected.POST("/books/:id/return", deps.BorrowCtrl.ReturnByPath)
+		}
+	}
+
+	return r
+}
