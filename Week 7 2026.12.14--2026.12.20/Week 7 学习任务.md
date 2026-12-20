@@ -108,7 +108,7 @@
 ![ER图](./picture/ER图.png)
 
 - UML图
-![UML图](./picture/UML图.png)
+![UML图](./picture/图书馆UML图.png)
 
 - 注册业务跑起来了，感动
 ![注册业务](./picture/注册业务.png)
